@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { HttpImageProvider } from "@/adapters/providers/image-provider";
+describe("image provider output", () => { it("rejects missing technical metadata", async () => { const old = globalThis.fetch; globalThis.fetch = async () => new Response(JSON.stringify({ data: "AA==", mimeType: "image/png" }), { status: 200 }); const requirement = { schemaVersion: "v1" as const, id: "asset", kind: "image", description: "test" }; await expect(new HttpImageProvider({ endpoint: "https://image.test", apiKey: "test" }).generate({ requirement, idempotencyKey: "job:asset" })).rejects.toMatchObject({ kind: "invalid-output" }); globalThis.fetch = old; }); });

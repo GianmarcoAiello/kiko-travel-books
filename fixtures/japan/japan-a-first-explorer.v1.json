@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "v1",
+  "id": "japan-a-first-explorer-v1",
+  "collection": "kiko-travel-books",
+  "destination": "Japan",
+  "language": "it",
+  "ageBand": "6-8",
+  "format": "A4",
+  "activityProfile": "standard",
+  "tripDuration": 3,
+  "trip": {
+    "days": 3,
+    "stops": [
+      { "id": "tokyo", "label": "Tokyo", "kind": "city", "day": 1 },
+      { "id": "kyoto", "label": "Kyoto", "kind": "city", "day": 2 }
+    ],
+    "relationships": [{ "from": "tokyo", "to": "kyoto", "kind": "journey" }]
+  },
+  "editorialFocus": ["modern-city", "historic-city", "journey-between-places", "tradition-and-innovation"]
+}

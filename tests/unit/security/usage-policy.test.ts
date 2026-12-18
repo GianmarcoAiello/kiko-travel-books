@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { InMemoryUsagePolicy } from "@/application/policies/usage-policy";
+describe("usage policy", () => { it("enforces per-user active jobs and retry limits", async () => { const policy = new InMemoryUsagePolicy({ maxActiveJobs: 1, maxJobsPerWindow: 5, windowMs: 60_000, maxRetries: 2 }); expect(await policy.canStartJob("user-a")).toBe(true); expect(await policy.canStartJob("user-a")).toBe(false); expect(await policy.canRetry("job", "step")).toBe(true); expect(await policy.canRetry("job", "step")).toBe(true); expect(await policy.canRetry("job", "step")).toBe(false); }); });

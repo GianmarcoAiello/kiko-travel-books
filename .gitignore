@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Local secrets and environment overrides
+.env
+.env.local
+.env.*.local
+
+# Next.js build output
+.next/
+out/
+
+# General build output
+dist/
+build/
+
+# eve generated/runtime artifacts (dev-runtime snapshots, workflow data, traces, logs, discovery/compile manifests)
+.eve/
+
+# Local storage/blob emulation data
+.storage/
+.blob-emulator/
+
+# Test / coverage output
+coverage/
+.eve/evals/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+next-env.d.ts
+
+# OS and editor cruft
+.DS_Store
+*.log
+npm-debug.log*
+.vercel
+.env*

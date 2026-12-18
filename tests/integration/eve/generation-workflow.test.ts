@@ -1,0 +1,41 @@
+import { describe, expect, test } from "vitest";
+import type { GuideJob } from "@/domain/guide-job";
+import { MemoryJobRepository } from "@/adapters/memory/memory-job-repository";
+import { MemoryArtifactCatalog } from "@/adapters/memory/memory-artifact-catalog";
+import { MemoryBlobStore } from "@/adapters/memory/memory-blob-store";
+import { ArtifactService } from "@/application/services/artifact-service";
+import { DurableGenerationOrchestrator } from "@/adapters/eve/generation-orchestrator";
+import { EventBridge } from "@/adapters/eve/event-bridge";
+import { invalidateDependents } from "@/application/services/dependency-service";
+import japanAJson from "@/../fixtures/japan/japan-a-first-explorer.v1.json";
+import type { GuideRequest } from "@/domain/contracts";
+const japanA = japanAJson as GuideRequest;
+
+describe("durable generation workflow boundary", () => {
+  test("pauses, resumes, persists artifact-referenced steps, and is idempotent", async () => {
+    const jobs = new MemoryJobRepository();
+    const catalog = new MemoryArtifactCatalog();
+    const blobs = new MemoryBlobStore();
+    const artifacts = new ArtifactService(catalog, blobs, { environment: "test" });
+    const events: unknown[] = [];
+    const bridge = new EventBridge({ publish: async event => { events.push(event); return event; } });
+    const job: GuideJob = { id: "job-a", ownerId: "owner-a", request: japanA, status: "queued", phase: "queued", version: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    await jobs.create(job);
+    const orchestrator = new DurableGenerationOrchestrator({ jobs, artifacts, events: bridge });
+    const run = await orchestrator.startGeneration({ jobId: job.id });
+    expect(run.sessionId).toContain(job.id);
+    await orchestrator.resumeGeneration({ jobId: job.id, action: { type: "approve-itinerary" } });
+    await orchestrator.resumeGeneration({ jobId: job.id, action: { type: "approve-itinerary" } });
+    const manifests = await catalog.listForJob(job.id);
+    expect(manifests?.map(a => a.kind)).toEqual(expect.arrayContaining(["guide-plan", "map", "pdf", "validation-report", "published-pdf"]));
+    const completedJob = await jobs.getById(job.id);
+    expect(completedJob).toMatchObject({ status: "ready", phase: "ready" });
+    expect(events).toHaveLength(3);
+    const byStep = new Map(manifests?.filter(a => a.stepKey).map(a => [a.stepKey, a]));
+    expect(byStep.get("plan")?.dependencyIds).toEqual([byStep.get("normalize")?.id]);
+    expect(byStep.get("map")?.dependencyIds).toEqual(expect.arrayContaining([byStep.get("plan")?.id, byStep.get("assets")?.id]));
+    expect(invalidateDependents(byStep.get("normalize")!.id, manifests)).toEqual(expect.arrayContaining([byStep.get("plan")!.id, byStep.get("map")!.id]));
+    const unrelated = { ...byStep.get("assets")!, dependencyIds: ["unrelated-input"] };
+    expect(invalidateDependents(byStep.get("normalize")!.id, [...(manifests ?? []).filter(a => a.id !== unrelated.id), unrelated])).not.toContain(unrelated.id);
+  });
+});

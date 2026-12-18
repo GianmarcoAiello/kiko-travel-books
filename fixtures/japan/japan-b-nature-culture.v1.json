@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "v1",
+  "id": "japan-b-nature-culture-v1",
+  "collection": "kiko-travel-books",
+  "destination": "Japan",
+  "language": "it",
+  "ageBand": "6-8",
+  "format": "A4",
+  "activityProfile": "standard",
+  "tripDuration": 3,
+  "trip": {
+    "days": 3,
+    "stops": [
+      { "id": "kyoto", "label": "Kyoto", "kind": "city", "day": 1 },
+      { "id": "arashiyama", "label": "Arashiyama", "kind": "nature-cultural-area", "parentPlace": "kyoto", "day": 2 },
+      { "id": "nara", "label": "Nara", "kind": "city-nature-cultural-area", "day": 3 }
+    ],
+    "relationships": [
+      { "from": "kyoto", "to": "arashiyama", "kind": "local-excursion" },
+      { "from": "kyoto", "to": "nara", "kind": "journey" }
+    ]
+  },
+  "editorialFocus": ["temples-and-tradition", "nature-observation", "animals", "cultural-details", "careful-looking"]
+}
